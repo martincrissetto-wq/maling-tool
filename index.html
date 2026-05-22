@@ -1,0 +1,1702 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>PNG → Email HTML | Arranque Comunidad</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{font-family:'Segoe UI',Arial,sans-serif;background:#1a1a2e;min-height:100vh;display:flex;align-items:flex-start;justify-content:center;padding:2rem 1rem;}
+    .app{background:#fff;border-radius:16px;width:100%;max-width:660px;overflow:hidden;box-shadow:0 24px 64px rgba(0,0,0,0.4);margin:auto;}
+    .app-header{background:#F47920;padding:1.1rem 1.75rem;display:flex;align-items:center;gap:12px;}
+    .app-header-icon{width:36px;height:36px;background:rgba(255,255,255,0.2);border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+    .app-header-icon svg{width:19px;height:19px;}
+    .app-header h1{font-size:16px;font-weight:700;color:#fff;line-height:1.2;}
+    .app-header p{font-size:11px;color:rgba(255,255,255,0.8);margin-top:1px;}
+
+    /* TABS — dos filas para que entren bien */
+    .tabs{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid #f0f0f0;background:#fafafa;}
+    .tab{padding:9px 4px;font-size:11px;font-weight:600;color:#999;border:none;background:none;cursor:pointer;border-bottom:2px solid transparent;transition:all 0.15s;text-align:center;line-height:1.3;}
+    .tab.active{color:#F47920;border-bottom-color:#F47920;background:#fff;}
+    .tab:hover:not(.active){color:#555;}
+    .tab .tab-icon{font-size:14px;display:block;margin-bottom:2px;}
+
+    .panel{display:none;padding:1.4rem 1.75rem;}
+    .panel.active{display:block;}
+    .section-title{font-size:11px;font-weight:700;color:#bbb;text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;}
+
+    .drop-zone{border:2px dashed #e0e0e0;border-radius:12px;padding:2rem;text-align:center;cursor:pointer;transition:all 0.2s;background:#fafafa;position:relative;}
+    .drop-zone:hover,.drop-zone.drag-over{border-color:#F47920;background:#fff7f0;}
+    .drop-zone input[type="file"]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+    .drop-icon{width:48px;height:48px;background:#fff0e6;border-radius:12px;display:flex;align-items:center;justify-content:center;margin:0 auto .75rem;}
+    .drop-icon svg{width:24px;height:24px;color:#F47920;}
+    .drop-zone h2{font-size:14px;font-weight:600;color:#1a1a1a;margin-bottom:4px;}
+    .drop-zone p{font-size:12px;color:#888;}
+    .formats{margin-top:8px;display:flex;gap:5px;justify-content:center;flex-wrap:wrap;}
+    .badge{font-size:10px;font-weight:600;padding:2px 7px;border-radius:5px;background:#f0f0f0;color:#555;text-transform:uppercase;}
+
+    .image-list{margin-top:1rem;display:flex;flex-direction:column;gap:7px;}
+    .image-item{border:1px solid #eee;border-radius:10px;overflow:hidden;background:#fff;}
+    .image-item-header{display:flex;align-items:center;gap:9px;padding:8px 11px;}
+    .image-thumb{width:44px;height:33px;object-fit:cover;border-radius:5px;border:1px solid #eee;flex-shrink:0;}
+    .image-meta{flex:1;min-width:0;}
+    .image-name{font-size:12px;font-weight:500;color:#333;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .image-size{font-size:11px;color:#bbb;}
+    .image-controls{display:flex;gap:3px;flex-shrink:0;}
+    .icon-btn{width:26px;height:26px;border:1px solid #eee;border-radius:5px;background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.15s;color:#777;}
+    .icon-btn:hover{border-color:#F47920;color:#F47920;}
+    .icon-btn.danger:hover{border-color:#e55;color:#e55;}
+    .icon-btn svg{width:13px;height:13px;}
+    .image-link-row{padding:5px 11px 9px;border-top:1px solid #f5f5f5;display:flex;align-items:center;gap:7px;}
+    .image-link-row label{font-size:11px;color:#aaa;flex-shrink:0;}
+    .image-link-row input{flex:1;font-size:12px;padding:5px 8px;border:1px solid #ddd;border-radius:5px;outline:none;background:#fff;}
+    .image-link-row input:focus{border-color:#F47920;}
+
+    .options{background:#f9f9f9;border-radius:10px;padding:.9rem 1.1rem;margin-top:1rem;}
+    .option-row{display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid #efefef;}
+    .option-row:last-child{border-bottom:none;}
+    .option-row label{font-size:13px;color:#333;}
+    .option-row input[type="number"],.option-row input[type="text"]{font-size:12px;padding:5px 8px;border:1px solid #ddd;border-radius:6px;width:160px;outline:none;background:#fff;color:#333;}
+    .option-row input:focus{border-color:#F47920;}
+    .toggle{position:relative;width:36px;height:20px;}
+    .toggle input{opacity:0;width:0;height:0;}
+    .toggle-slider{position:absolute;inset:0;background:#ddd;border-radius:20px;cursor:pointer;transition:0.2s;}
+    .toggle-slider:before{content:'';position:absolute;width:14px;height:14px;left:3px;top:3px;background:white;border-radius:50%;transition:0.2s;}
+    .toggle input:checked+.toggle-slider{background:#F47920;}
+    .toggle input:checked+.toggle-slider:before{transform:translateX(16px);}
+
+    .field{margin-bottom:10px;}
+    .field label{display:block;font-size:11px;font-weight:600;color:#aaa;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px;}
+    .field input,.field textarea{width:100%;font-size:13px;padding:7px 10px;border:1px solid #ddd;border-radius:7px;outline:none;font-family:inherit;background:#fff;}
+    .field input:focus,.field textarea:focus{border-color:#F47920;}
+    .field textarea{resize:vertical;min-height:56px;}
+    .field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+
+    /* SOCIAL ICONS en el footer config */
+    .social-inputs{display:flex;flex-direction:column;gap:6px;margin-top:4px;}
+    .social-input-row{display:flex;align-items:center;gap:8px;}
+    .social-input-row svg{width:18px;height:18px;flex-shrink:0;color:#888;}
+    .social-input-row input{flex:1;font-size:12px;padding:5px 8px;border:1px solid #ddd;border-radius:6px;outline:none;}
+    .social-input-row input:focus{border-color:#F47920;}
+
+    .cta-preview-btn{display:inline-block;padding:10px 28px;border-radius:8px;font-size:14px;font-weight:700;text-decoration:none;cursor:default;}
+
+    .utm-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+    .utm-result{margin-top:12px;background:#f5f5f5;border-radius:8px;padding:10px 12px;}
+    .utm-result label{font-size:10px;color:#999;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;display:block;margin-bottom:5px;}
+    .utm-url{font-size:12px;color:#333;word-break:break-all;line-height:1.5;}
+    .utm-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;}
+
+    .btn-sm{padding:7px 13px;border-radius:7px;border:none;font-size:12px;font-weight:600;cursor:pointer;transition:all 0.15s;display:inline-flex;align-items:center;gap:5px;}
+    .btn-sm.secondary{background:#f0f0f0;color:#444;}
+    .btn-sm.secondary:hover{background:#e4e4e4;}
+    .btn-sm.primary{background:#F47920;color:#fff;}
+    .btn-sm.primary:hover{background:#d96810;}
+
+    .actions{margin-top:1.1rem;display:flex;gap:8px;flex-wrap:wrap;}
+    .btn{flex:1;min-width:90px;padding:11px 12px;border-radius:10px;border:none;font-size:12px;font-weight:600;cursor:pointer;transition:all 0.15s;display:flex;align-items:center;justify-content:center;gap:6px;}
+    .btn:disabled{opacity:0.4;cursor:not-allowed;}
+    .btn.primary{background:#F47920;color:white;}
+    .btn.primary:hover:not(:disabled){background:#d96810;}
+    .btn.primary:active:not(:disabled){transform:scale(0.98);}
+    .btn.secondary{background:#f0f0f0;color:#444;}
+    .btn.secondary:hover:not(:disabled){background:#e4e4e4;}
+    .btn.outline{background:#fff;color:#F47920;border:1.5px solid #F47920;}
+    .btn.outline:hover:not(:disabled){background:#fff7f0;}
+
+    .progress-section{display:none;margin-top:1rem;text-align:center;}
+    .progress-section.visible{display:block;}
+    .spinner{width:30px;height:30px;border:3px solid #f0e6d6;border-top-color:#F47920;border-radius:50%;animation:spin 0.8s linear infinite;margin:0 auto 8px;}
+    @keyframes spin{to{transform:rotate(360deg);}}
+
+    .banner{display:none;margin-top:.9rem;border-radius:9px;padding:10px 13px;font-size:12px;align-items:center;gap:9px;}
+    .banner.visible{display:flex;}
+    .banner.success{background:#edfbf3;border:1px solid #b2e8c8;color:#1a7a40;}
+    .banner.info{background:#e8f0fb;border:1px solid #b2c8e8;color:#1a407a;}
+    .banner svg{flex-shrink:0;}
+
+    /* PREVIEW — ocupa todo el ancho disponible */
+    .preview-wrap{border:1px solid #eee;border-radius:10px;overflow:hidden;}
+    .preview-toolbar{display:flex;align-items:center;gap:8px;padding:8px 12px;background:#fff;border-bottom:1px solid #eee;}
+    .preview-toolbar span{font-size:12px;color:#999;flex:1;}
+    .device-btns{display:flex;gap:4px;}
+    .device-btn{padding:4px 10px;border-radius:5px;border:1px solid #ddd;background:#fff;font-size:12px;color:#666;cursor:pointer;transition:all 0.15s;}
+    .device-btn.active{border-color:#F47920;color:#F47920;background:#fff7f0;}
+    .preview-scroller{background:#f0f0f0;padding:0;overflow-x:auto;min-height:420px;display:flex;justify-content:center;}
+    #previewFrame{border:none;display:block;min-height:420px;background:#fff;}
+    .preview-empty{padding:3rem;text-align:center;color:#ccc;font-size:13px;width:100%;}
+
+    .hist-empty{padding:2rem;text-align:center;color:#ccc;font-size:13px;}
+    .hist-list{display:flex;flex-direction:column;gap:8px;}
+    .hist-item{border:1px solid #eee;border-radius:9px;padding:9px 12px;display:flex;align-items:center;gap:10px;background:#fff;}
+    .hist-icon{width:32px;height:32px;background:#fff0e6;border-radius:7px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+    .hist-icon svg{width:15px;height:15px;color:#F47920;}
+    .hist-meta{flex:1;min-width:0;}
+    .hist-name{font-size:12px;font-weight:500;color:#333;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .hist-date{font-size:11px;color:#bbb;}
+    .hist-actions{display:flex;gap:4px;flex-shrink:0;}
+
+    .mailto-note{font-size:11px;color:#aaa;margin-top:8px;line-height:1.6;}
+    .save-row{display:flex;gap:8px;margin-top:10px;}
+    .divider{border:none;border-top:1px solid #f0f0f0;margin:1rem 0;}
+    /* ALIGN BTNS */
+    .align-btn{width:32px;height:32px;border:1px solid #ddd;border-radius:6px;background:#fff;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:all 0.15s;color:#777;}
+    .align-btn.active,.align-btn:hover{border-color:#F47920;color:#F47920;background:#fff7f0;}
+    /* PALETTES */
+    .palette-btn{width:28px;height:28px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:all 0.15s;}
+    .palette-btn:hover{transform:scale(1.15);border-color:#fff;box-shadow:0 0 0 2px #F47920;}
+    /* SOCIAL V2 */
+    .social-row-v2{display:flex;align-items:center;gap:8px;}
+    .social-row-v2 input{flex:1;font-size:12px;padding:6px 8px;border:1px solid #ddd;border-radius:6px;outline:none;}
+    .social-row-v2 input:focus{border-color:#F47920;}
+    .social-icon-wrap{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+    .social-icon-wrap svg{width:16px;height:16px;}
+    .app-footer{background:#f9f9f9;border-top:1px solid #f0f0f0;padding:.8rem 1.75rem;text-align:center;font-size:11px;color:#ccc;}
+  </style>
+</head>
+<body>
+<div class="app">
+
+  <div class="app-header">
+    <div class="app-header-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>
+      </svg>
+    </div>
+    <div>
+      <h1>PNG → Email HTML</h1>
+      <p>Arranque Comunidad · Doppler &amp; Mailchimp</p>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('imagenes')"><span class="tab-icon">📁</span>Imágenes</button>
+    <button class="tab" onclick="switchTab('cta')"><span class="tab-icon">🔘</span>CTA</button>
+    <button class="tab" onclick="switchTab('header-footer')"><span class="tab-icon">🏠</span>Header/Footer</button>
+    <button class="tab" onclick="switchTab('opciones')"><span class="tab-icon">⚙️</span>Opciones</button>
+    <button class="tab" onclick="switchTab('utm')"><span class="tab-icon">📊</span>UTM</button>
+    <button class="tab" onclick="switchTab('preview')"><span class="tab-icon">👁</span>Preview</button>
+    <button class="tab" onclick="switchTab('historial')"><span class="tab-icon">🕓</span>Historial</button>
+    <button class="tab" onclick="switchTab('enviar')"><span class="tab-icon">✉️</span>Prueba</button>
+    <button class="tab" onclick="switchTab('doppler')"><span class="tab-icon">🚀</span>Doppler</button>
+  </div>
+
+  <!-- IMÁGENES -->
+  <div class="panel active" id="tab-imagenes">
+
+    <!-- MODO SELECTOR -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:1rem;">
+      <button id="modeUploadBtn" onclick="setImageMode('upload')" style="padding:10px 8px;border-radius:9px;border:2px solid #F47920;background:#F47920;color:#fff;font-size:12px;font-weight:700;cursor:pointer;transition:all 0.15s;">
+        📤 Subir imagen<br/><span style="font-size:10px;font-weight:400;opacity:0.9;">Doppler · Mailchimp</span>
+      </button>
+      <button id="modeUrlBtn" onclick="setImageMode('url')" style="padding:10px 8px;border-radius:9px;border:2px solid #ddd;background:#fff;color:#999;font-size:12px;font-weight:700;cursor:pointer;transition:all 0.15s;">
+        🔗 URL externa<br/><span style="font-size:10px;font-weight:400;">Gmail · Cliently · CRMs</span>
+      </button>
+    </div>
+
+    <!-- MODO UPLOAD -->
+    <div id="modeUploadSection">
+      <div class="drop-zone" id="dropZone">
+        <input type="file" id="fileInput" accept="image/png,image/jpeg,image/gif,image/webp" multiple/>
+        <div class="drop-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+        </div>
+        <h2>Arrastrá tus imágenes acá</h2>
+        <p>o hacé click para seleccionar (múltiples)</p>
+        <div class="formats">
+          <span class="badge">PNG</span><span class="badge">JPG</span><span class="badge">GIF</span><span class="badge">WEBP</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODO URL -->
+    <div id="modeUrlSection" style="display:none;">
+      <div style="background:#f0faf4;border:1px solid #b8e0c0;border-radius:10px;padding:1rem;">
+        <div style="font-size:12px;font-weight:700;color:#27ae60;margin-bottom:10px;">Cómo obtener la URL de Google Drive:</div>
+        <div style="font-size:12px;color:#555;line-height:1.8;">
+          1. Subí la imagen a <a href="https://drive.google.com" target="_blank" style="color:#27ae60;font-weight:600;">Google Drive</a><br/>
+          2. Click derecho → <strong>Compartir</strong><br/>
+          3. Cambiá a <strong>"Cualquiera con el enlace"</strong><br/>
+          4. Copiá el link y pegalo abajo
+        </div>
+      </div>
+      <div id="urlImageList" style="margin-top:10px;display:flex;flex-direction:column;gap:8px;"></div>
+      <button onclick="addUrlImage()" style="margin-top:8px;width:100%;padding:9px;border:2px dashed #ddd;border-radius:8px;background:#fafafa;color:#888;font-size:13px;font-weight:600;cursor:pointer;">+ Agregar imagen</button>
+    </div>
+
+    <div class="image-list" id="imageList"></div>
+    <div class="progress-section" id="progressSection"><div class="spinner"></div><p style="font-size:13px;color:#888;">Generando…</p></div>
+    <div class="actions">
+      <button class="btn secondary" id="btnReset" disabled onclick="resetApp()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.84"/></svg>Reiniciar
+      </button>
+      <button class="btn outline" id="btnPreview" disabled onclick="goPreview()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>Previsualizar
+      </button>
+      <button class="btn outline" id="btnCodigo" disabled onclick="verCodigo()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>Ver código
+      </button>
+      <button class="btn primary" id="btnGenerate" disabled onclick="generateEmail()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Descargar HTML
+      </button>
+    </div>
+    <!-- MODAL CÓDIGO -->
+    <div id="codigoModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:1000;align-items:center;justify-content:center;">
+      <div style="background:#1a1a2e;border-radius:14px;width:90%;max-width:680px;max-height:80vh;display:flex;flex-direction:column;overflow:hidden;">
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid rgba(255,255,255,0.1);">
+          <span style="font-size:14px;font-weight:600;color:#fff;">Código HTML</span>
+          <div style="display:flex;gap:8px;">
+            <button onclick="copiarCodigo()" style="padding:6px 14px;background:#F47920;color:#fff;border:none;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;">📋 Copiar</button>
+            <button onclick="cerrarCodigo()" style="padding:6px 14px;background:rgba(255,255,255,0.1);color:#fff;border:none;border-radius:7px;font-size:12px;cursor:pointer;">✕ Cerrar</button>
+          </div>
+        </div>
+        <textarea id="codigoTextarea" readonly style="flex:1;background:#0d0d1a;color:#7affb2;font-family:monospace;font-size:11px;padding:14px;border:none;outline:none;resize:none;line-height:1.6;overflow-y:auto;"></textarea>
+      </div>
+    </div>
+    <div class="banner success" id="successBanner">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+      <span id="successMsg">¡Descargado!</span>
+    </div>
+    <div class="banner info" id="gmailWarning" style="margin-top:.5rem;display:none;">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      <span>Sin URL de Google Drive — la imagen no se verá en Gmail. Pegá el link de Drive en cada imagen.</span>
+    </div>
+  </div>
+
+  <!-- CTA -->
+  <div class="panel" id="tab-cta">
+    <div class="section-title">Botón de llamada a la acción</div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+      <label style="font-size:13px;color:#333;">Activar botón CTA</label>
+      <label class="toggle"><input type="checkbox" id="ctaEnabled" onchange="updateCtaPreview()"/><span class="toggle-slider"></span></label>
+    </div>
+    <div class="field"><label>Texto del botón</label><input type="text" id="ctaText" value="¡Quiero saber más!" oninput="updateCtaPreview()"/></div>
+    <div class="field"><label>URL de destino</label><input type="text" id="ctaLink" placeholder="https://arranque.com.ar" oninput="updateCtaPreview()"/></div>
+    <div class="field-row">
+      <div class="field"><label>Color del botón</label><input type="text" id="ctaBgColor" value="#F47920" oninput="updateCtaPreview()"/></div>
+      <div class="field"><label>Color del texto</label><input type="text" id="ctaTextColor" value="#ffffff" oninput="updateCtaPreview()"/></div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>Tamaño fuente (px)</label><input type="number" id="ctaFontSize" value="16" min="10" max="32" oninput="updateCtaPreview()"/></div>
+      <div class="field"><label>Borde redondeado (px)</label><input type="number" id="ctaRadius" value="8" min="0" max="40" oninput="updateCtaPreview()"/></div>
+    </div>
+    <div class="field"><label>Texto debajo del botón (opcional)</label><input type="text" id="ctaSubtext" placeholder="Sin cargo. Sin compromiso." oninput="updateCtaPreview()"/></div>
+    <hr class="divider"/>
+    <div class="section-title">Vista previa</div>
+    <div id="ctaPreview" style="padding:1.2rem;background:#f9f9f9;border-radius:8px;text-align:center;">
+      <span style="color:#ccc;font-size:13px;">Activá el CTA para ver la vista previa</span>
+    </div>
+  </div>
+
+  <!-- HEADER / FOOTER VISUAL EDITOR -->
+  <div class="panel" id="tab-header-footer">
+
+    <!-- SUB-TABS -->
+    <div style="display:flex;gap:0;margin-bottom:1rem;border:1px solid #eee;border-radius:8px;overflow:hidden;">
+      <button id="hfTab-header" onclick="hfSwitch('header')" style="flex:1;padding:9px;font-size:12px;font-weight:600;border:none;background:#F47920;color:#fff;cursor:pointer;">ENCABEZADO</button>
+      <button id="hfTab-footer" onclick="hfSwitch('footer')" style="flex:1;padding:9px;font-size:12px;font-weight:600;border:none;background:#f5f5f5;color:#999;cursor:pointer;">PIE</button>
+    </div>
+
+    <!-- ── HEADER EDITOR ── -->
+    <div id="hfSection-header">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+        <span style="font-size:13px;font-weight:600;color:#333;">Activar encabezado</span>
+        <label class="toggle"><input type="checkbox" id="headerEnabled" onchange="updateHFPreview()"/><span class="toggle-slider"></span></label>
+      </div>
+
+      <!-- Logo upload -->
+      <div style="margin-bottom:12px;">
+        <div style="font-size:11px;font-weight:600;color:#aaa;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;">Logo (opcional)</div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div id="headerLogoPreview" style="width:64px;height:44px;border:1px dashed #ddd;border-radius:7px;display:flex;align-items:center;justify-content:center;background:#fafafa;font-size:10px;color:#ccc;flex-shrink:0;">Sin logo</div>
+          <div style="flex:1;">
+            <input type="file" id="headerLogoFile" accept="image/*" style="font-size:12px;width:100%;" onchange="loadHeaderLogo(this)"/>
+            <button onclick="clearHeaderLogo()" style="margin-top:4px;font-size:11px;color:#e55;background:none;border:none;cursor:pointer;padding:0;">✕ Quitar logo</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Altura del logo (px)</label>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <input type="range" id="headerLogoSize" min="20" max="100" value="40" oninput="updateHFPreview();document.getElementById('headerLogoSizeVal').textContent=this.value+'px'" style="flex:1;"/>
+          <span id="headerLogoSizeVal" style="font-size:12px;color:#666;min-width:32px;">40px</span>
+        </div>
+      </div>
+      <div class="field"><label>Texto del encabezado</label><input type="text" id="headerText" placeholder="Arranque Comunidad" oninput="updateHFPreview()"/></div>
+
+      <div class="field">
+        <label>Tamaño de texto</label>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <input type="range" id="headerFontSize" min="12" max="36" value="20" oninput="updateHFPreview();document.getElementById('headerFontSizeVal').textContent=this.value+'px'" style="flex:1;"/>
+          <span id="headerFontSizeVal" style="font-size:12px;color:#666;min-width:32px;">20px</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Alineación del texto</label>
+        <div style="display:flex;gap:6px;">
+          <button class="align-btn active" id="hAlignLeft" onclick="setHAlign('left')" title="Izquierda">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="15" y2="12"/><line x1="3" y1="18" x2="18" y2="18"/></svg>
+          </button>
+          <button class="align-btn" id="hAlignCenter" onclick="setHAlign('center')" title="Centro">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="6" y1="12" x2="18" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+          </button>
+          <button class="align-btn" id="hAlignRight" onclick="setHAlign('right')" title="Derecha">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="9" y1="12" x2="21" y2="12"/><line x1="6" y1="18" x2="21" y2="18"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label>Color de fondo</label>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <input type="color" id="headerBgPicker" value="#F47920" oninput="document.getElementById('headerBg').value=this.value;updateHFPreview()" style="width:36px;height:32px;border:1px solid #ddd;border-radius:6px;cursor:pointer;padding:2px;"/>
+            <input type="text" id="headerBg" value="#F47920" oninput="document.getElementById('headerBgPicker').value=this.value;updateHFPreview()" style="flex:1;font-size:12px;padding:5px 8px;border:1px solid #ddd;border-radius:6px;outline:none;"/>
+          </div>
+        </div>
+        <div class="field">
+          <label>Color de texto</label>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <input type="color" id="headerTextColorPicker" value="#ffffff" oninput="document.getElementById('headerTextColor').value=this.value;updateHFPreview()" style="width:36px;height:32px;border:1px solid #ddd;border-radius:6px;cursor:pointer;padding:2px;"/>
+            <input type="text" id="headerTextColor" value="#ffffff" oninput="document.getElementById('headerTextColorPicker').value=this.value;updateHFPreview()" style="flex:1;font-size:12px;padding:5px 8px;border:1px solid #ddd;border-radius:6px;outline:none;"/>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Padding vertical (px)</label>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <input type="range" id="headerPadding" min="4" max="60" value="16" oninput="updateHFPreview();document.getElementById('headerPaddingVal').textContent=this.value+'px'" style="flex:1;"/>
+          <span id="headerPaddingVal" style="font-size:12px;color:#666;min-width:32px;">16px</span>
+        </div>
+      </div>
+
+      <!-- Paletas rápidas -->
+      <div class="field">
+        <label>Paletas rápidas</label>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="palette-btn" onclick="applyPalette('#F47920','#ffffff')" style="background:#F47920;"></button>
+          <button class="palette-btn" onclick="applyPalette('#1a1a2e','#ffffff')" style="background:#1a1a2e;"></button>
+          <button class="palette-btn" onclick="applyPalette('#ffffff','#1a1a1a');document.getElementById('headerBgPicker').value='#ffffff';" style="background:#ffffff;border:1px solid #ddd;"></button>
+          <button class="palette-btn" onclick="applyPalette('#2c7be5','#ffffff')" style="background:#2c7be5;"></button>
+          <button class="palette-btn" onclick="applyPalette('#27ae60','#ffffff')" style="background:#27ae60;"></button>
+          <button class="palette-btn" onclick="applyPalette('#e74c3c','#ffffff')" style="background:#e74c3c;"></button>
+          <button class="palette-btn" onclick="applyPalette('#2d3436','#ffffff')" style="background:#2d3436;"></button>
+          <button class="palette-btn" onclick="applyPalette('#f5f5f5','#333333')" style="background:#f5f5f5;border:1px solid #ddd;"></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── FOOTER EDITOR ── -->
+    <div id="hfSection-footer" style="display:none;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+        <span style="font-size:13px;font-weight:600;color:#333;">Activar pie</span>
+        <label class="toggle"><input type="checkbox" id="footerEnabled" onchange="updateHFPreview()"/><span class="toggle-slider"></span></label>
+      </div>
+
+      <div class="field"><label>Texto del pie</label><textarea id="footerText" placeholder="© 2026 Arranque Comunidad · Av. Corrientes 1234, CABA" oninput="updateHFPreview()" style="min-height:56px;"></textarea></div>
+
+      <div class="field">
+        <label>Tamaño de texto</label>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <input type="range" id="footerFontSize" min="9" max="18" value="11" oninput="updateHFPreview();document.getElementById('footerFontSizeVal').textContent=this.value+'px'" style="flex:1;"/>
+          <span id="footerFontSizeVal" style="font-size:12px;color:#666;min-width:32px;">11px</span>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label>Color de fondo</label>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <input type="color" id="footerBgPicker" value="#222222" oninput="document.getElementById('footerBg').value=this.value;updateHFPreview()" style="width:36px;height:32px;border:1px solid #ddd;border-radius:6px;cursor:pointer;padding:2px;"/>
+            <input type="text" id="footerBg" value="#222222" oninput="document.getElementById('footerBgPicker').value=this.value;updateHFPreview()" style="flex:1;font-size:12px;padding:5px 8px;border:1px solid #ddd;border-radius:6px;outline:none;"/>
+          </div>
+        </div>
+        <div class="field">
+          <label>Color de texto</label>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <input type="color" id="footerTextColorPicker" value="#aaaaaa" oninput="document.getElementById('footerTextColor').value=this.value;updateHFPreview()" style="width:36px;height:32px;border:1px solid #ddd;border-radius:6px;cursor:pointer;padding:2px;"/>
+            <input type="text" id="footerTextColor" value="#aaaaaa" oninput="document.getElementById('footerTextColorPicker').value=this.value;updateHFPreview()" style="flex:1;font-size:12px;padding:5px 8px;border:1px solid #ddd;border-radius:6px;outline:none;"/>
+          </div>
+        </div>
+      </div>
+
+      <!-- Redes con toggles -->
+      <div class="field">
+        <label>Redes sociales</label>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-top:4px;">
+          <div class="social-row-v2">
+            <div class="social-icon-wrap" style="background:#E1306C;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+            </div>
+            <input type="text" id="socialInstagram" placeholder="https://instagram.com/tu-cuenta" oninput="updateHFPreview()"/>
+          </div>
+          <div class="social-row-v2">
+            <div class="social-icon-wrap" style="background:#1877F2;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"/></svg>
+            </div>
+            <input type="text" id="socialFacebook" placeholder="https://facebook.com/tu-pagina" oninput="updateHFPreview()"/>
+          </div>
+          <div class="social-row-v2">
+            <div class="social-icon-wrap" style="background:#0A66C2;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-2-2 2 2 0 00-2 2v7h-4v-7a6 6 0 016-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+            </div>
+            <input type="text" id="socialLinkedin" placeholder="https://linkedin.com/company/tu-empresa" oninput="updateHFPreview()"/>
+          </div>
+          <div class="social-row-v2">
+            <div class="social-icon-wrap" style="background:#000000;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 4s-.7 2.1-2 3.4c1.6 10-9.4 17.3-18 11.6 2.2.1 4.4-.6 6-2C3 15.5.5 9.6 3 5c2.2 2.7 5.5 4.4 9 4.5-.9-4.2 4-6.6 7-3.8 1.1 0 3-1.2 3-1.2z"/></svg>
+            </div>
+            <input type="text" id="socialTwitter" placeholder="https://twitter.com/tu-cuenta" oninput="updateHFPreview()"/>
+          </div>
+          <div class="social-row-v2">
+            <div class="social-icon-wrap" style="background:#FF0000;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22.54 6.42a2.78 2.78 0 00-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46a2.78 2.78 0 00-1.95 1.96A29 29 0 001 12a29 29 0 00.46 5.58A2.78 2.78 0 003.41 19.6C5.12 20 12 20 12 20s6.88 0 8.59-.46a2.78 2.78 0 001.95-1.95A29 29 0 0023 12a29 29 0 00-.46-5.58z"/><polygon points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02"/></svg>
+            </div>
+            <input type="text" id="socialYoutube" placeholder="https://youtube.com/@tu-canal" oninput="updateHFPreview()"/>
+          </div>
+          <div class="social-row-v2">
+            <div class="social-icon-wrap" style="background:#25D366;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg>
+            </div>
+            <input type="text" id="socialWhatsapp" placeholder="https://wa.me/5491112345678" oninput="updateHFPreview()"/>
+          </div>
+        </div>
+      </div>
+
+      <!-- Color de iconos sociales -->
+      <div class="field">
+        <label>Color de íconos sociales en el email</label>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <input type="color" id="socialIconColorPicker" value="#F47920" oninput="document.getElementById('socialIconColor').value=this.value;updateHFPreview()" style="width:36px;height:32px;border:1px solid #ddd;border-radius:6px;cursor:pointer;padding:2px;"/>
+          <input type="text" id="socialIconColor" value="#F47920" oninput="document.getElementById('socialIconColorPicker').value=this.value;updateHFPreview()" style="flex:1;font-size:12px;padding:5px 8px;border:1px solid #ddd;border-radius:6px;outline:none;"/>
+        </div>
+      </div>
+    </div>
+
+    <!-- PREVIEW EN TIEMPO REAL -->
+    <hr class="divider"/>
+    <div class="section-title">Vista previa en tiempo real</div>
+    <div id="hfLivePreview" style="border-radius:8px;overflow:hidden;border:1px solid #eee;font-family:Arial,sans-serif;">
+      <div id="hfHeaderPreview" style="display:none;"></div>
+      <div style="background:#f0f0f0;height:40px;display:flex;align-items:center;justify-content:center;">
+        <span style="font-size:10px;color:#aaa;letter-spacing:1px;">— TU IMAGEN —</span>
+      </div>
+      <div id="hfFooterPreview" style="display:none;"></div>
+    </div>
+
+  </div>
+
+  <!-- OPCIONES -->
+  <div class="panel" id="tab-opciones">
+    <div class="options" style="margin-top:0;">
+      <div class="section-title">Configuración del email</div>
+      <div class="option-row"><label>Ancho del email</label><input type="number" id="optWidth" value="600" min="300" max="1200" step="10"/></div>
+      <div class="option-row"><label>Color de fondo</label><input type="text" id="optBgColor" value="#f4f4f4"/></div>
+      <div class="option-row"><label>Embeber imagen (base64)</label>
+        <label class="toggle"><input type="checkbox" id="optEmbed" checked/><span class="toggle-slider"></span></label>
+      </div>
+    </div>
+    <div class="save-row">
+      <button class="btn-sm secondary" style="flex:1;" onclick="loadConfig()">⬇ Cargar guardada</button>
+      <button class="btn-sm primary" style="flex:1;" onclick="saveConfig()">💾 Guardar configuración</button>
+    </div>
+    <div class="banner success" id="configBanner" style="margin-top:10px;">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+      <span id="configMsg">Guardado.</span>
+    </div>
+  </div>
+
+  <!-- UTM -->
+  <div class="panel" id="tab-utm">
+    <div class="section-title">Generador de UTM</div>
+    <div class="utm-grid">
+      <div class="field"><label>URL base</label><input type="text" id="utmBase" placeholder="https://arranque.com.ar" oninput="buildUtm()"/></div>
+      <div class="field"><label>utm_source</label><input type="text" id="utmSource" placeholder="doppler" oninput="buildUtm()"/></div>
+      <div class="field"><label>utm_medium</label><input type="text" id="utmMedium" placeholder="email" oninput="buildUtm()"/></div>
+      <div class="field"><label>utm_campaign</label><input type="text" id="utmCampaign" placeholder="familia-militar-mayo" oninput="buildUtm()"/></div>
+      <div class="field"><label>utm_content</label><input type="text" id="utmContent" placeholder="banner-principal" oninput="buildUtm()"/></div>
+      <div class="field"><label>utm_term</label><input type="text" id="utmTerm" placeholder="(opcional)" oninput="buildUtm()"/></div>
+    </div>
+    <div class="utm-result">
+      <label>URL generada</label>
+      <div class="utm-url" id="utmOutput">Completá los campos para generar la URL.</div>
+    </div>
+    <div class="utm-actions">
+      <button class="btn-sm secondary" onclick="copyUtm()">📋 Copiar URL</button>
+      <button class="btn-sm primary" onclick="useUtmAsLink()">Usar como link del email →</button>
+    </div>
+    <div class="banner success" id="utmBanner" style="margin-top:10px;">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+      <span id="utmMsg">¡Copiado!</span>
+    </div>
+  </div>
+
+  <!-- PREVIEW -->
+  <div class="panel" id="tab-preview">
+    <div class="preview-wrap">
+      <div class="preview-toolbar">
+        <span>Vista previa en tiempo real</span>
+        <div class="device-btns">
+          <button class="device-btn active" onclick="setDevice(600,this)">Desktop</button>
+          <button class="device-btn" onclick="setDevice(375,this)">Mobile</button>
+        </div>
+      </div>
+      <div class="preview-scroller" id="previewScroller">
+        <div class="preview-empty" id="previewEmpty">Agregá imágenes y hacé click en "Previsualizar".</div>
+        <iframe id="previewFrame" style="display:none;" width="600"></iframe>
+      </div>
+    </div>
+    <div class="actions" style="margin-top:.9rem;">
+      <button class="btn secondary" onclick="switchTab('imagenes')">← Volver</button>
+      <button class="btn outline" onclick="refreshPreview()">🔄 Actualizar</button>
+      <button class="btn primary" id="btnGenerateFromPreview" disabled onclick="generateEmail()">⬇ Descargar HTML</button>
+    </div>
+  </div>
+
+  <!-- HISTORIAL -->
+  <div class="panel" id="tab-historial">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+      <div class="section-title" style="margin:0;">Emails generados</div>
+      <button class="btn-sm secondary" onclick="clearHistory()">🗑 Limpiar todo</button>
+    </div>
+    <div id="historialList"><div class="hist-empty">Todavía no generaste ningún email.</div></div>
+  </div>
+
+  <!-- ENVIAR PRUEBA -->
+  <div class="panel" id="tab-enviar">
+    <div class="section-title">Configuracion de envio</div>
+    <div style="background:#f9f9f9;border-radius:10px;padding:.9rem 1.1rem;margin-bottom:1rem;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+        <span style="font-size:12px;font-weight:600;color:#555;">Gmail remitente</span>
+        <span id="credStatus" style="font-size:11px;color:#bbb;">No configurado</span>
+      </div>
+      <div class="field" style="margin-bottom:8px;"><label>Tu Gmail</label><input type="text" id="gmailUser" placeholder="tumail@gmail.com" oninput="updateCredStatus()"/></div>
+      <div class="field" style="margin-bottom:0;"><label>Contrasena de aplicacion</label>
+        <input type="password" id="gmailPass" placeholder="xxxx xxxx xxxx xxxx" oninput="updateCredStatus()"/>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:8px;">
+        <button class="btn-sm secondary" style="flex:1;" onclick="loadCreds()">Cargar guardadas</button>
+        <button class="btn-sm primary" style="flex:1;" onclick="saveCreds()">Guardar credenciales</button>
+      </div>
+      <p style="font-size:10px;color:#ccc;margin-top:6px;line-height:1.5;">Las credenciales se guardan solo en tu navegador. Nunca salen de tu computadora.</p>
+    </div>
+    <div class="field">
+      <label>Destinatarios (uno por linea)</label>
+      <textarea id="testEmails" placeholder="martin@ejemplo.com&#10;otro@ejemplo.com" style="min-height:72px;"></textarea>
+    </div>
+    <div class="field">
+      <label>Asunto</label>
+      <input type="text" id="testSubject" value="Prueba de email - Arranque Comunidad"/>
+    </div>
+    <div id="noImagesWarning" style="display:none;background:#fff8e6;border:1px solid #f0d080;border-radius:8px;padding:10px 14px;margin-bottom:10px;font-size:12px;color:#8a6500;">
+      No hay imagenes cargadas. Carga al menos una imagen antes de enviar.
+    </div>
+    <div class="actions">
+      <button class="btn primary" id="btnGenerarScript" onclick="generarScript()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+        Generar script y enviar
+      </button>
+    </div>
+    <div id="scriptPanel" style="display:none;margin-top:1rem;">
+      <div style="background:#1a1a2e;border-radius:10px;padding:1rem 1.1rem;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+          <span style="font-size:12px;font-weight:600;color:#fff;">Ejecuta esto en Terminal</span>
+          <button class="btn-sm" style="background:#F47920;color:#fff;font-size:11px;" onclick="copiarComando()">Copiar</button>
+        </div>
+        <pre id="scriptCmd" style="font-size:11px;color:#7affb2;white-space:pre-wrap;word-break:break-all;margin:0;line-height:1.6;font-family:monospace;"></pre>
+      </div>
+      <div style="margin-top:10px;background:#edfbf3;border:1px solid #b2e8c8;border-radius:8px;padding:10px 13px;font-size:12px;color:#1a7a40;line-height:1.6;">
+        <strong>Como ejecutarlo:</strong><br/>
+        1. Copia el comando de arriba<br/>
+        2. Abri Terminal (Cmd + Espacio, escribi Terminal)<br/>
+        3. Pega y presiona Enter<br/>
+        4. Revisa la bandeja de entrada
+      </div>
+    </div>
+    <div class="banner success" id="testBanner" style="margin-top:10px;">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+      <span id="testMsg">Script copiado!</span>
+    </div>
+  </div>
+
+
+  <!-- DOPPLER -->
+  <div class="panel" id="tab-doppler">
+    <div class="section-title">Crear campaña en Doppler</div>
+
+    <!-- CREDENCIALES -->
+    <div style="background:#f9f9f9;border-radius:10px;padding:.9rem 1.1rem;margin-bottom:1rem;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+        <span style="font-size:12px;font-weight:600;color:#555;">Cuenta Doppler</span>
+        <span id="dopplerStatus" style="font-size:11px;color:#bbb;">No conectado</span>
+      </div>
+      <div class="field" style="margin-bottom:8px;">
+        <label>Email de tu cuenta Doppler</label>
+        <input type="text" id="dopplerEmail" placeholder="mrissetto@icloud.com" value="mrissetto@icloud.com" oninput="updateDopplerStatus()"/>
+      </div>
+      <div class="field" style="margin-bottom:8px;">
+        <label>API Key</label>
+        <input type="password" id="dopplerKey" placeholder="Tu API Key de Doppler" oninput="updateDopplerStatus()"/>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn-sm secondary" style="flex:1;" onclick="loadDopplerCreds()">Cargar guardadas</button>
+        <button class="btn-sm secondary" style="flex:1;" onclick="saveDopplerCreds()">Guardar</button>
+        <button class="btn-sm primary" style="flex:1;" onclick="dopplerCargarListas()">Conectar y cargar listas</button>
+      </div>
+    </div>
+
+    <!-- LISTAS -->
+    <div id="dopplerListasSection" style="display:none;">
+      <div class="field">
+        <label>Lista de destinatarios</label>
+        <select id="dopplerListaSelect" style="width:100%;font-size:13px;padding:7px 10px;border:1px solid #ddd;border-radius:7px;outline:none;background:#fff;">
+          <option value="">Cargando listas...</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- DATOS DE CAMPAÑA -->
+    <div class="field"><label>Nombre de la campaña</label><input type="text" id="dopplerCampName" placeholder="Familia Militar - Mayo 2026"/></div>
+    <div class="field"><label>Asunto del email</label><input type="text" id="dopplerAsunto" placeholder="Ahora con suscripcion 100% bonificada"/></div>
+    <div class="field-row">
+      <div class="field"><label>Nombre del remitente</label><input type="text" id="dopplerFromName" placeholder="Arranque Comunidad"/></div>
+      <div class="field"><label>Email del remitente</label><input type="text" id="dopplerFromEmail" placeholder="info@arranquecomunidad.com.ar"/></div>
+    </div>
+    <div class="field"><label>Email de respuesta (reply-to)</label><input type="text" id="dopplerReplyTo" placeholder="info@arranquecomunidad.com.ar"/></div>
+
+    <!-- AVISO SIN IMAGENES -->
+    <div id="dopplerNoImgWarning" style="display:none;background:#fff8e6;border:1px solid #f0d080;border-radius:8px;padding:10px 14px;margin-bottom:10px;font-size:12px;color:#8a6500;">
+      No hay imagenes cargadas. Carga al menos una imagen antes de crear la campaña.
+    </div>
+
+    <div class="actions">
+      <button class="btn primary" onclick="dopplerCrearCampana()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+        Crear campaña en Doppler
+      </button>
+    </div>
+
+    <!-- LOG -->
+    <div id="dopplerLog" style="display:none;margin-top:1rem;background:#1a1a2e;border-radius:10px;padding:1rem 1.1rem;">
+      <div style="font-size:11px;font-weight:600;color:#aaa;margin-bottom:6px;">Log de operaciones</div>
+      <div id="dopplerLogContent" style="font-size:11px;color:#7affb2;font-family:monospace;line-height:1.8;"></div>
+    </div>
+
+    <div class="banner success" id="dopplerBanner" style="margin-top:1rem;">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+      <span id="dopplerBannerMsg">Campaña creada con éxito.</span>
+    </div>
+    <div class="banner info" id="dopplerErrorBanner" style="margin-top:.5rem;">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      <span id="dopplerErrorMsg">Error.</span>
+    </div>
+  </div>
+
+  <div class="app-footer">Arranque Comunidad · Conversor PNG → Email HTML · v5.0 · Google y Doppler opcionales</div>
+</div>
+
+<script>
+let images = [];
+let emailHistory = JSON.parse(localStorage.getItem('emailHistory') || '[]');
+let currentPreviewWidth = 600;
+let headerLogoData = '';
+let headerAlign = 'left';
+
+const TAB_IDS = ['imagenes','cta','header-footer','opciones','utm','preview','historial','enviar','doppler'];
+function switchTab(id) {
+  document.querySelectorAll('.tab').forEach((t,i) => t.classList.toggle('active', TAB_IDS[i] === id));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  if (id === 'historial') renderHistory();
+  if (id === 'preview') refreshPreview();
+}
+
+// DROP ZONE
+const dropZone = document.getElementById('dropZone');
+const fileInput = document.getElementById('fileInput');
+dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+dropZone.addEventListener('drop', e => { e.preventDefault(); dropZone.classList.remove('drag-over'); [...e.dataTransfer.files].filter(f => f.type.startsWith('image/')).forEach(loadFile); });
+fileInput.addEventListener('change', () => [...fileInput.files].forEach(loadFile));
+
+function loadFile(file) {
+  const dz = document.getElementById('dropZone');
+  const h2 = dz.querySelector('h2');
+  dz.style.opacity = '0.6';
+  h2.textContent = 'Procesando...';
+
+  const reader = new FileReader();
+  reader.onload = e => {
+    const dataUrl = e.target.result;
+    const img = new Image();
+    img.onload = () => {
+      const MAX_W = 600; // Email width — no need for larger
+      let w = img.width, he = img.height;
+      if (w > MAX_W) { he = Math.round(he * MAX_W / w); w = MAX_W; }
+      const canvas = document.createElement('canvas');
+      canvas.width = w; canvas.height = he;
+      canvas.getContext('2d').drawImage(img, 0, 0, w, he);
+      // Try 80% JPEG first, go lower if still too big
+      let compressed = canvas.toDataURL('image/jpeg', 0.80);
+      if (compressed.length > 500000) compressed = canvas.toDataURL('image/jpeg', 0.65);
+      if (compressed.length > 300000) compressed = canvas.toDataURL('image/jpeg', 0.50);
+      const kb = Math.round(compressed.length * 0.75 / 1024);
+      images.push({ file, dataUrl: compressed, name: file.name, size: file.size, link: '', kb });
+      renderImageList();
+      checkEnableBtns();
+      document.getElementById('successBanner').classList.remove('visible');
+      dz.style.opacity = '1';
+      h2.textContent = 'Arrastrá tus imágenes acá';
+      // Warn if still heavy
+      if (kb > 200) {
+        const w2 = document.getElementById('gmailWarning');
+        if (w2) { w2.style.display = 'flex'; w2.querySelector('span').textContent = 'Imagen pesada (' + kb + 'KB) — puede no verse en Gmail. Usá modo URL externa para Gmail y Cliently.'; }
+      }
+    };
+    img.onerror = () => {
+      alert('No se pudo leer la imagen. Probá con otro archivo.');
+      dz.style.opacity = '1';
+      h2.textContent = 'Arrastrá tus imágenes acá';
+    };
+    img.src = dataUrl;
+  };
+  reader.onerror = () => {
+    alert('Error al leer el archivo.');
+    dz.style.opacity = '1';
+    dz.querySelector('h2').textContent = 'Arrastrá tus imágenes acá';
+  };
+  reader.readAsDataURL(file);
+}
+
+function enableBtns(on) {
+  ['btnGenerate','btnReset','btnPreview','btnGenerateFromPreview','btnCodigo'].forEach(id => {
+    const el = document.getElementById(id); if(el) el.disabled = !on;
+  });
+}
+
+function formatSize(b) {
+  if (b < 1024) return b + ' B';
+  if (b < 1048576) return (b/1024).toFixed(1) + ' KB';
+  return (b/1048576).toFixed(1) + ' MB';
+}
+
+// IMAGE LIST
+function renderImageList() {
+  const list = document.getElementById('imageList');
+  list.innerHTML = '';
+  images.forEach((img, i) => {
+    const item = document.createElement('div');
+    item.className = 'image-item';
+    item.innerHTML = `
+      <div class="image-item-header">
+        <img class="image-thumb" src="${img.dataUrl}" alt=""/>
+        <div class="image-meta">
+          <div class="image-name">${img.name}</div>
+          <div class="image-size">${formatSize(img.size)} → ${img.kb ? img.kb+"KB comprimido" : ""}</div>
+        </div>
+        <div class="image-controls">
+          ${i>0?`<button class="icon-btn" title="Subir" onclick="moveImage(${i},-1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="18 15 12 9 6 15"/></svg></button>`:''}
+          ${i<images.length-1?`<button class="icon-btn" title="Bajar" onclick="moveImage(${i},1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg></button>`:''}
+          <button class="icon-btn danger" title="Eliminar" onclick="removeImage(${i})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg></button>
+        </div>
+      </div>
+      <div class="image-link-row">
+        <label>🔗 Link:</label>
+        <input type="text" placeholder="https://arranque.com.ar" value="${img.link}" onchange="setLink(${i}, this.value)" oninput="setLink(${i}, this.value)"/>
+      </div>
+      <div style="padding:8px 11px 10px;background:#f0faf4;border-top:2px solid #27ae60;">
+        <div style="font-size:11px;font-weight:700;color:#27ae60;margin-bottom:5px;">📁 URL pública (necesaria para Gmail y CRMs)</div>
+        <input type="text" placeholder="Pegá el link de Google Drive o URL pública de la imagen" value="${img.driveUrl||''}" onchange="setDriveUrl(${i}, this.value)" oninput="setDriveUrl(${i}, this.value)" style="width:100%;box-sizing:border-box;font-size:12px;padding:6px 8px;border:1px solid #b8e0c0;border-radius:6px;outline:none;background:#fff;"/>
+        <div style="font-size:10px;color:#999;margin-top:4px;line-height:1.4;">Sin esto la imagen <strong>no se ve en Gmail</strong>. Subí la imagen a Google Drive → compartí con "Cualquiera con el link" → pegá la URL acá.</div>
+        <div id="driveStatus-${i}" style="font-size:10px;color:#27ae60;margin-top:3px;font-weight:600;display:${img.driveUrl?'block':'none'};">✓ URL externa configurada — compatible con Gmail y Cliently</div>
+      </div>`;
+    list.appendChild(item);
+  });
+}
+
+function setLink(idx, val) {
+  if (images[idx] !== undefined) images[idx].link = val.trim();
+}
+
+function setDriveUrl(idx, val) {
+  if (images[idx] === undefined) return;
+  const url = val.trim();
+  images[idx].driveUrl = url ? convertDriveUrl(url) : '';
+  // Show/hide status
+  const status = document.getElementById('driveStatus-' + idx);
+  if (status) status.style.display = images[idx].driveUrl ? 'block' : 'none';
+}
+
+function convertDriveUrl(url) {
+  // Handles: 
+  // https://drive.google.com/file/d/FILE_ID/view?usp=sharing
+  // https://drive.google.com/open?id=FILE_ID
+  // https://drive.google.com/uc?id=FILE_ID
+  let fileId = null;
+  
+  const match1 = url.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+  if (match1) fileId = match1[1];
+  
+  const match2 = url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+  if (!fileId && match2) fileId = match2[1];
+
+  if (!fileId) return url; // return as-is if can't parse
+  
+  // Use direct download URL format that works in emails
+  return `https://drive.google.com/uc?export=view&id=${fileId}`;
+}
+
+function moveImage(i, dir) {
+  const j = i + dir;
+  if (j < 0 || j >= images.length) return;
+  [images[i], images[j]] = [images[j], images[i]];
+  renderImageList();
+}
+
+function removeImage(i) {
+  images.splice(i, 1);
+  renderImageList();
+  checkEnableBtns();
+}
+
+// BUILD HTML
+function buildHtml() {
+  const width = parseInt(document.getElementById('optWidth').value) || 600;
+  const bgColor = document.getElementById('optBgColor').value.trim() || '#f4f4f4';
+
+  // HEADER
+  let headerHtml = '';
+  if (document.getElementById('headerEnabled').checked) {
+    const hText = document.getElementById('headerText').value || '';
+    const hBg = document.getElementById('headerBg').value || '#F47920';
+    const hColor = document.getElementById('headerTextColor').value || '#ffffff';
+    const hSize = document.getElementById('headerFontSize').value || 20;
+    const hPad = document.getElementById('headerPadding').value || 16;
+    const hAlign = headerAlign || 'left';
+    let hInner = '';
+    if (headerLogoData) {
+      const lh = document.getElementById('headerLogoSize') ? document.getElementById('headerLogoSize').value : 40;
+      const marginStyle = hAlign==='center' ? 'margin:0 auto 8px;' : hAlign==='right' ? 'margin:0 0 8px auto;' : 'margin:0 0 8px 0;';
+      hInner += `<img src="${headerLogoData}" height="${lh}" alt="Logo" style="display:block;height:${lh}px;width:auto;max-width:200px;${marginStyle}"/>`;
+    }
+    if (hText) hInner += `<p style="margin:0;padding:0;font-family:Arial,sans-serif;font-size:${hSize}px;font-weight:700;color:${hColor} !important;text-align:${hAlign};line-height:1.3;"><span style="color:${hColor} !important;">${hText}</span></p>`;
+    if (hInner) headerHtml = `<tr><td style="background-color:${hBg};padding:${hPad}px 20px;color:${hColor} !important;">${hInner}</td></tr>\n`;
+  }
+
+  // IMAGES — use urlImages if in URL mode, otherwise uploaded images
+  const sourceImages = imageMode === 'url'
+    ? urlImages.filter(i => i.driveUrl && i.driveUrl.trim()).map(i => ({
+        dataUrl: null,
+        driveUrl: convertDriveUrl(i.driveUrl),
+        link: i.link,
+        name: 'imagen'
+      }))
+    : images.map(img => ({
+        dataUrl: img.dataUrl,
+        driveUrl: img.driveUrl ? img.driveUrl.trim() : '',
+        link: img.link,
+        name: img.name
+      }));
+
+  const imageRows = sourceImages.map(img => {
+    const alt = img.name.replace(/\.[^.]+$/, '');
+    const src = img.driveUrl || img.dataUrl;
+    const imgTag = `<img src="${src}" width="${width}" alt="${alt}" style="display:block;width:${width}px;height:auto;border:0;max-width:100%;"/>`;
+    let lnk = img.link ? img.link.trim() : '';
+    if (lnk && !lnk.startsWith('http')) lnk = 'https://' + lnk;
+    const content = lnk
+      ? `<a href="${lnk}" target="_blank" style="display:block;border:0;text-decoration:none;line-height:0;">${imgTag}</a>`
+      : imgTag;
+    return `<tr><td align="center" style="padding:0;font-size:0;line-height:0;">${content}</td></tr>`;
+  }).join('\n');
+
+  // CTA
+  let ctaHtml = '';
+  if (document.getElementById('ctaEnabled').checked) {
+    const ctText = document.getElementById('ctaText').value || 'Ver más';
+    let ctLink = document.getElementById('ctaLink').value.trim() || '#';
+    if (ctLink !== '#' && !ctLink.startsWith('http')) ctLink = 'https://' + ctLink;
+    const ctBg = document.getElementById('ctaBgColor').value || '#F47920';
+    const ctColor = document.getElementById('ctaTextColor').value || '#ffffff';
+    const ctSize = document.getElementById('ctaFontSize').value || 16;
+    const ctRadius = document.getElementById('ctaRadius').value || 8;
+    const ctSub = document.getElementById('ctaSubtext').value;
+    ctaHtml = `<tr><td align="center" style="padding:24px 20px;background-color:${bgColor};">
+      <a href="${ctLink}" target="_blank" style="display:inline-block;background-color:${ctBg};color:${ctColor};font-family:Arial,sans-serif;font-size:${ctSize}px;font-weight:700;text-decoration:none;padding:14px 36px;border-radius:${ctRadius}px;">${ctText}</a>
+      ${ctSub?`<p style="margin:10px 0 0;font-family:Arial,sans-serif;font-size:12px;color:#999;">${ctSub}</p>`:''}
+    </td></tr>\n`;
+  }
+
+  // FOOTER — iconos SVG inline en el email
+  let footerHtml = '';
+  if (document.getElementById('footerEnabled').checked) {
+    const fText = document.getElementById('footerText').value.replace(/\n/g,'<br/>') || '';
+    const fBg = document.getElementById('footerBg').value || '#222';
+    const fColor = document.getElementById('footerTextColor').value || '#aaa';
+
+    const fSize = document.getElementById('footerFontSize') ? document.getElementById('footerFontSize').value : 11;
+    const iconColor = document.getElementById('socialIconColor') ? document.getElementById('socialIconColor').value || '#F47920' : '#F47920';
+    const socialDefs = [
+      { id:'socialInstagram', path:'<rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/>' },
+      { id:'socialFacebook',  path:'<path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"/>' },
+      { id:'socialLinkedin',  path:'<path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-2-2 2 2 0 00-2 2v7h-4v-7a6 6 0 016-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/>' },
+      { id:'socialTwitter',   path:'<path d="M22 4s-.7 2.1-2 3.4c1.6 10-9.4 17.3-18 11.6 2.2.1 4.4-.6 6-2C3 15.5.5 9.6 3 5c2.2 2.7 5.5 4.4 9 4.5-.9-4.2 4-6.6 7-3.8 1.1 0 3-1.2 3-1.2z"/>' },
+      { id:'socialYoutube',   path:'<path d="M22.54 6.42a2.78 2.78 0 00-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46a2.78 2.78 0 00-1.95 1.96A29 29 0 001 12a29 29 0 00.46 5.58A2.78 2.78 0 003.41 19.6C5.12 20 12 20 12 20s6.88 0 8.59-.46a2.78 2.78 0 001.95-1.95A29 29 0 0023 12a29 29 0 00-.46-5.58z"/><polygon points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02"/>' },
+      { id:'socialWhatsapp',  path:'<path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/>' },
+    ];
+
+    let socialHtml = '';
+    socialDefs.forEach(s => {
+      const el = document.getElementById(s.id);
+      const url = el ? el.value.trim() : '';
+      if (url) {
+        socialHtml += `<a href="${url}" target="_blank" style="display:inline-block;margin:0 5px;text-decoration:none;"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="${iconColor}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg">${s.path}</svg></a>`;
+      }
+    });
+
+    footerHtml = `<tr><td align="center" style="background-color:${fBg};padding:20px;">
+      ${socialHtml?`<p style="margin:0 0 12px;">${socialHtml}</p>`:''}
+      <p style="margin:0;font-family:Arial,sans-serif;font-size:${fSize}px;color:${fColor};line-height:1.7;">${fText}</p>
+    </td></tr>\n`;
+  }
+
+  return `<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Email</title>
+  <style>body{margin:0;padding:0;background-color:${bgColor};}table{border-collapse:collapse;}img{display:block;border:0;outline:none;text-decoration:none;max-width:100%;}@media only screen and (max-width:600px){.ec{width:100%!important;}img{width:100%!important;height:auto!important;}}</style>
+</head>
+<body style="margin:0;padding:0;background-color:${bgColor};">
+<table border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color:${bgColor};">
+  <tr><td align="center"><table class="ec" border="0" cellpadding="0" cellspacing="0" width="${width}" style="max-width:${width}px;">
+${headerHtml}${imageRows}
+${ctaHtml}${footerHtml}  </table></td></tr>
+</table>
+</body></html>`;
+}
+
+// GENERATE
+function generateEmail() {
+  document.getElementById('progressSection').classList.add('visible');
+  document.getElementById('btnGenerate').disabled = true;
+  // En modo URL siempre tiene URL externa; en modo upload avisar si falta Drive URL
+  const warn = document.getElementById('gmailWarning');
+  if (warn) {
+    if (imageMode === 'url') {
+      warn.style.display = 'none';
+    } else {
+      const sinDrive = images.filter(img => !img.driveUrl || !img.driveUrl.trim());
+      warn.style.display = sinDrive.length > 0 ? 'flex' : 'none';
+    }
+  }
+
+  setTimeout(() => {
+    const html = buildHtml();
+    const fileName = 'email_' + new Date().toISOString().slice(0,10) + '.html';
+    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = fileName; a.click();
+    URL.revokeObjectURL(url);
+    const entry = { name: fileName, date: new Date().toLocaleString('es-AR'), html };
+    emailHistory.unshift(entry);
+    if (emailHistory.length > 20) emailHistory = emailHistory.slice(0,20);
+    localStorage.setItem('emailHistory', JSON.stringify(emailHistory));
+    document.getElementById('progressSection').classList.remove('visible');
+    document.getElementById('btnGenerate').disabled = false;
+    document.getElementById('successMsg').textContent = fileName + ' descargado!';
+    showBanner('successBanner','success');
+    switchTab('imagenes');
+  }, 500);
+}
+
+// PREVIEW
+function goPreview() {
+  if (!hasImages()) { alert('Primero cargá una imagen o configurá una URL.'); return; }
+  switchTab('preview');
+}
+
+function refreshPreview() {
+  const frame = document.getElementById('previewFrame');
+  const empty = document.getElementById('previewEmpty');
+
+  // Check if there's content to preview in either mode
+  const hasUpload = imageMode === 'upload' && images.length > 0;
+  const hasUrl = imageMode === 'url' && urlImages.some(i => i.driveUrl && i.driveUrl.trim());
+
+  if (!hasUpload && !hasUrl) {
+    empty.style.display = 'flex';
+    frame.style.display = 'none';
+    return;
+  }
+
+  // Build preview HTML — for URL mode replace Drive URLs with a placeholder
+  // since iframes can't load cross-origin images from Drive
+  const html = buildPreviewHtml();
+
+  empty.style.display = 'none';
+  frame.style.display = 'block';
+  frame.width = currentPreviewWidth;
+  frame.style.width = currentPreviewWidth + 'px';
+  frame.srcdoc = '';
+  setTimeout(() => {
+    frame.srcdoc = html;
+    frame.onload = () => {
+      try {
+        const h = frame.contentDocument.body.scrollHeight;
+        if (h > 100) frame.style.height = (h + 20) + 'px';
+      } catch(e) {}
+    };
+  }, 30);
+}
+
+// buildPreviewHtml — same as buildHtml but replaces external URLs with placeholders in preview
+function buildPreviewHtml() {
+  // Temporarily swap urlImages driveUrls with data URLs for preview
+  if (imageMode === 'url') {
+    const previewImages = urlImages
+      .filter(i => i.driveUrl && i.driveUrl.trim())
+      .map((img, idx) => {
+        // Create a placeholder canvas image showing the URL
+        const canvas = document.createElement('canvas');
+        canvas.width = 600; canvas.height = 200;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#f0f0f0';
+        ctx.fillRect(0, 0, 600, 200);
+        ctx.fillStyle = '#27ae60';
+        ctx.fillRect(0, 0, 600, 4);
+        ctx.fillStyle = '#555';
+        ctx.font = 'bold 14px Arial';
+        ctx.textAlign = 'center';
+        ctx.fillText('Imagen ' + (idx+1) + ' — URL externa (se verá en el email real)', 300, 90);
+        ctx.font = '11px Arial';
+        ctx.fillStyle = '#27ae60';
+        const shortUrl = img.driveUrl.length > 60 ? img.driveUrl.slice(0,57) + '...' : img.driveUrl;
+        ctx.fillText(shortUrl, 300, 115);
+        ctx.font = '11px Arial';
+        ctx.fillStyle = '#888';
+        ctx.fillText('✓ Compatible con Gmail y Cliently', 300, 140);
+        return { dataUrl: canvas.toDataURL(), driveUrl: '', link: img.link, name: 'imagen-' + idx };
+      });
+    // Temporarily replace images array for buildHtml
+    const origImages = images;
+    const origMode = imageMode;
+    images = previewImages;
+    imageMode = 'upload';
+    const html = buildHtml();
+    images = origImages;
+    imageMode = origMode;
+    return html;
+  }
+  return buildHtml();
+}
+
+function setDevice(w, btn) {
+  document.querySelectorAll('.device-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  currentPreviewWidth = w;
+  const frame = document.getElementById('previewFrame');
+  frame.width = w;
+  frame.style.width = w + 'px';
+  if (images.length) refreshPreview();
+}
+
+// CTA PREVIEW
+function updateCtaPreview() {
+  const enabled = document.getElementById('ctaEnabled').checked;
+  const preview = document.getElementById('ctaPreview');
+  if (!enabled) { preview.innerHTML = '<span style="color:#ccc;font-size:13px;">Activá el CTA para ver la vista previa</span>'; return; }
+  const text = document.getElementById('ctaText').value || 'Ver más';
+  const bg = document.getElementById('ctaBgColor').value || '#F47920';
+  const color = document.getElementById('ctaTextColor').value || '#fff';
+  const size = document.getElementById('ctaFontSize').value || 16;
+  const radius = document.getElementById('ctaRadius').value || 8;
+  const sub = document.getElementById('ctaSubtext').value;
+  preview.innerHTML = `<span class="cta-preview-btn" style="background:${bg};color:${color};font-size:${size}px;border-radius:${radius}px;display:inline-block;padding:12px 30px;font-weight:700;">${text}</span>${sub?`<p style="margin:10px 0 0;font-size:12px;color:#999;">${sub}</p>`:''}`;
+}
+
+// UTM
+function buildUtm() {
+  const base = document.getElementById('utmBase').value.trim();
+  if (!base) { document.getElementById('utmOutput').textContent = 'Completá los campos para generar la URL.'; return; }
+  const params = new URLSearchParams();
+  ['Source','Medium','Campaign','Content','Term'].forEach(k => { const v = document.getElementById('utm'+k).value.trim(); if(v) params.set('utm_'+k.toLowerCase(),v); });
+  document.getElementById('utmOutput').textContent = params.toString() ? base+(base.includes('?')?'&':'?')+params.toString() : base;
+}
+
+function copyUtm() {
+  const url = document.getElementById('utmOutput').textContent;
+  if (!url||url.startsWith('Completá')) return;
+  navigator.clipboard.writeText(url).then(() => { document.getElementById('utmMsg').textContent='¡URL copiada!'; showBanner('utmBanner','success'); });
+}
+
+function useUtmAsLink() {
+  const url = document.getElementById('utmOutput').textContent;
+  if (!url||url.startsWith('Completá')) return;
+  images.forEach(img => img.link = url);
+  renderImageList();
+  document.getElementById('utmMsg').textContent = '¡Link aplicado a todas las imágenes!';
+  showBanner('utmBanner','success');
+  setTimeout(() => switchTab('imagenes'), 1200);
+}
+
+// HISTORIAL
+function renderHistory() {
+  const list = document.getElementById('historialList');
+  if (!emailHistory.length) { list.innerHTML = '<div class="hist-empty">Todavía no generaste ningún email.</div>'; return; }
+  list.innerHTML = '';
+  const ul = document.createElement('div'); ul.className = 'hist-list';
+  emailHistory.forEach((entry, i) => {
+    const item = document.createElement('div'); item.className = 'hist-item';
+    item.innerHTML = `<div class="hist-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+      <div class="hist-meta"><div class="hist-name">${entry.name}</div><div class="hist-date">${entry.date}</div></div>
+      <div class="hist-actions">
+        <button class="icon-btn" title="Descargar" onclick="redownload(${i})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></button>
+        <button class="icon-btn danger" title="Eliminar" onclick="deleteHistory(${i})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg></button>
+      </div>`;
+    ul.appendChild(item);
+  });
+  list.appendChild(ul);
+}
+
+function redownload(i) {
+  const e = emailHistory[i];
+  const blob = new Blob([e.html],{type:'text/html;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href=url; a.download=e.name; a.click();
+  URL.revokeObjectURL(url);
+}
+
+function deleteHistory(i) { emailHistory.splice(i,1); localStorage.setItem('emailHistory',JSON.stringify(emailHistory)); renderHistory(); }
+function clearHistory() { if(!confirm('¿Borrás todo el historial?')) return; emailHistory=[]; localStorage.setItem('emailHistory',JSON.stringify(emailHistory)); renderHistory(); }
+
+// CREDENCIALES
+function updateCredStatus() {
+  const user = document.getElementById('gmailUser').value.trim();
+  const pass = document.getElementById('gmailPass').value.trim();
+  const el = document.getElementById('credStatus');
+  if (user && pass) { el.textContent = '✓ ' + user; el.style.color = '#1a7a40'; }
+  else { el.textContent = 'No configurado'; el.style.color = '#bbb'; }
+}
+
+function saveCreds() {
+  const user = document.getElementById('gmailUser').value.trim();
+  const pass = document.getElementById('gmailPass').value.trim();
+  if (!user || !pass) { alert('Completá Gmail y contraseña antes de guardar.'); return; }
+  localStorage.setItem('gmailCreds', JSON.stringify({ user, pass }));
+  document.getElementById('testMsg').textContent = 'Credenciales guardadas en tu navegador.';
+  showBanner('testBanner', 'success');
+}
+
+function loadCreds() {
+  const raw = localStorage.getItem('gmailCreds');
+  if (!raw) { alert('No hay credenciales guardadas todavía.'); return; }
+  const { user, pass } = JSON.parse(raw);
+  document.getElementById('gmailUser').value = user;
+  document.getElementById('gmailPass').value = pass;
+  updateCredStatus();
+}
+
+// GENERAR SCRIPT PYTHON
+function generarScript() {
+  const user = document.getElementById('gmailUser').value.trim();
+  const pass = document.getElementById('gmailPass').value.trim().replace(/\s/g, '');
+  const destinatariosRaw = document.getElementById('testEmails').value.trim();
+  const asunto = document.getElementById('testSubject').value.trim() || 'Prueba de email';
+
+  if (!user || !pass) { alert('Completá tu Gmail y la contraseña de aplicación primero.'); return; }
+  if (!destinatariosRaw) { alert('Agregá al menos un destinatario.'); return; }
+
+  const warn = document.getElementById('noImagesWarning');
+  if (!hasImages()) { warn.style.display = 'block'; return; }
+  warn.style.display = 'none';
+
+  const destinatarios = destinatariosRaw.split('\n').map(s => s.trim()).filter(Boolean);
+  const htmlContent = buildHtml();
+
+  // Construir script Python con HTML embebido usando base64 para evitar problemas de escaping
+  const htmlB64 = btoa(unescape(encodeURIComponent(htmlContent)));
+
+  const scriptLines = [
+    'import smtplib, sys, base64',
+    'from email.mime.multipart import MIMEMultipart',
+    'from email.mime.text import MIMEText',
+    'from email.header import Header',
+    '',
+    'GMAIL_USER = "' + user + '"',
+    'GMAIL_PASS = "' + pass + '"',
+    'DESTINATARIOS = ' + JSON.stringify(destinatarios),
+    'ASUNTO = "' + asunto.replace(/"/g, '\\"') + '"',
+    'HTML = base64.b64decode("' + htmlB64 + '").decode("utf-8")',
+    '',
+    'msg = MIMEMultipart("alternative")',
+    'msg["Subject"] = Header(ASUNTO, "utf-8").encode()',
+    'msg["From"] = GMAIL_USER',
+    'msg["To"] = ", ".join(DESTINATARIOS)',
+    'msg["MIME-Version"] = "1.0"',
+    '# Plain text fallback',
+    'part1 = MIMEText("Este email requiere un cliente HTML.", "plain", "utf-8")',
+    '# HTML part — must be last for email clients to prefer it',
+    'part2 = MIMEText(HTML, "html", "utf-8")',
+    'msg.attach(part1)',
+    'msg.attach(part2)',
+    'try:',
+    '    with smtplib.SMTP_SSL("smtp.gmail.com", 465) as s:',
+    '        s.ehlo()',
+    '        s.login(GMAIL_USER, GMAIL_PASS)',
+    '        for dest in DESTINATARIOS:',
+    '            s.sendmail(GMAIL_USER, dest, msg.as_string())',
+    '            print("✅ Enviado a: " + dest)',
+    'except smtplib.SMTPAuthenticationError:',
+    '    print("❌ Error de autenticación. Verificá la contraseña de aplicación.")',
+    '    sys.exit(1)',
+    'except Exception as e:',
+    '    print("❌ Error: " + str(e))',
+    '    sys.exit(1)',
+  ];
+  const script = scriptLines.join('\n');
+
+  // Descargar el script
+  const blob = new Blob([script], { type: 'text/x-python' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'enviar_prueba.py'; a.click();
+  URL.revokeObjectURL(url);
+
+  // Mostrar comando
+  document.getElementById('scriptCmd').textContent = 'python3 ~/Downloads/enviar_prueba.py';
+  document.getElementById('scriptPanel').style.display = 'block';
+}
+
+function copiarComando() {
+  const cmd = document.getElementById('scriptCmd').textContent;
+  navigator.clipboard.writeText(cmd).then(() => {
+    document.getElementById('testMsg').textContent = 'Comando copiado. Pegalo en Terminal y presioná Enter.';
+    showBanner('testBanner', 'success');
+  });
+}
+
+// SAVE / LOAD CONFIG
+function saveConfig() {
+  localStorage.setItem('emailConversorConfig', JSON.stringify({ width: document.getElementById('optWidth').value, bgColor: document.getElementById('optBgColor').value, embed: document.getElementById('optEmbed').checked }));
+  document.getElementById('configMsg').textContent='¡Configuración guardada!'; showBanner('configBanner','success');
+}
+function loadConfig() {
+  const raw = localStorage.getItem('emailConversorConfig');
+  if (!raw) { document.getElementById('configMsg').textContent='No hay configuración guardada.'; showBanner('configBanner','success'); return; }
+  const cfg = JSON.parse(raw);
+  document.getElementById('optWidth').value = cfg.width||600;
+  document.getElementById('optBgColor').value = cfg.bgColor||'#f4f4f4';
+  document.getElementById('optEmbed').checked = cfg.embed!==false;
+  document.getElementById('configMsg').textContent='¡Configuración cargada!'; showBanner('configBanner','success');
+}
+
+// RESET
+function resetApp() {
+  images=[]; urlImages=[]; fileInput.value='';
+  document.getElementById('imageList').innerHTML='';
+  document.getElementById('urlImageList').innerHTML='';
+  setImageMode('upload');
+  document.getElementById('successBanner').classList.remove('visible');
+  enableBtns(false);
+  document.getElementById('previewFrame').style.display='none';
+  document.getElementById('previewEmpty').style.display='block';
+  switchTab('imagenes');
+}
+
+
+// ─── IMAGE MODE ──────────────────────────────────────────
+let imageMode = 'upload';
+let urlImages = []; // [{url, driveUrl, link}]
+
+function setImageMode(mode) {
+  imageMode = mode;
+  const uploadBtn = document.getElementById('modeUploadBtn');
+  const urlBtn = document.getElementById('modeUrlBtn');
+  const uploadSec = document.getElementById('modeUploadSection');
+  const urlSec = document.getElementById('modeUrlSection');
+
+  if (mode === 'upload') {
+    uploadBtn.style.background = '#F47920'; uploadBtn.style.borderColor = '#F47920'; uploadBtn.style.color = '#fff';
+    urlBtn.style.background = '#fff'; urlBtn.style.borderColor = '#ddd'; urlBtn.style.color = '#999';
+    uploadSec.style.display = 'block';
+    urlSec.style.display = 'none';
+  } else {
+    urlBtn.style.background = '#27ae60'; urlBtn.style.borderColor = '#27ae60'; urlBtn.style.color = '#fff';
+    uploadBtn.style.background = '#fff'; uploadBtn.style.borderColor = '#ddd'; uploadBtn.style.color = '#999';
+    uploadSec.style.display = 'none';
+    urlSec.style.display = 'block';
+    if (urlImages.length === 0) addUrlImage();
+    renderUrlImageList();
+  }
+  checkEnableBtns();
+}
+
+function addUrlImage() {
+  urlImages.push({ driveUrl: '', link: '' });
+  renderUrlImageList();
+}
+
+function renderUrlImageList() {
+  const list = document.getElementById('urlImageList');
+  list.innerHTML = '';
+  urlImages.forEach((img, i) => {
+    const item = document.createElement('div');
+    item.style.cssText = 'border:1px solid #eee;border-radius:10px;overflow:hidden;background:#fff;';
+    item.innerHTML = `
+      <div style="padding:10px 12px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #f5f5f5;">
+        <span style="font-size:12px;font-weight:600;color:#333;">Imagen ${i+1}</span>
+        ${urlImages.length > 1 ? `<button onclick="removeUrlImage(${i})" style="border:none;background:none;color:#e55;cursor:pointer;font-size:12px;">✕ Quitar</button>` : ''}
+      </div>
+      <div style="padding:10px 12px;display:flex;flex-direction:column;gap:8px;">
+        <div>
+          <div style="font-size:11px;font-weight:700;color:#27ae60;margin-bottom:4px;">📁 URL de la imagen (Google Drive u otra URL pública)</div>
+          <input type="text" placeholder="https://drive.google.com/file/d/..." value="${img.driveUrl}" style="width:100%;box-sizing:border-box;font-size:12px;padding:7px 9px;border:1px solid #b8e0c0;border-radius:6px;outline:none;" oninput="setUrlImageField(${i},'driveUrl',this.value)"/>
+          ${img.driveUrl && img.driveUrl.includes('drive.google.com') ? '<div style="font-size:10px;color:#27ae60;margin-top:3px;">✓ Link de Google Drive detectado — se convierte automáticamente</div>' : ''}
+        </div>
+        <div>
+          <div style="font-size:11px;font-weight:700;color:#888;margin-bottom:4px;">🔗 Link al hacer click (opcional)</div>
+          <input type="text" placeholder="https://arranquecomunidad.com.ar" value="${img.link}" style="width:100%;box-sizing:border-box;font-size:12px;padding:7px 9px;border:1px solid #ddd;border-radius:6px;outline:none;" oninput="setUrlImageField(${i},'link',this.value)"/>
+        </div>
+        ${img.driveUrl ? `<div style="background:#f5f5f5;border-radius:6px;padding:6px 10px;font-size:11px;color:#555;">Vista previa: <a href="${convertDriveUrl(img.driveUrl)}" target="_blank" style="color:#27ae60;">Abrir imagen →</a></div>` : ''}
+      </div>`;
+    list.appendChild(item);
+  });
+  checkEnableBtns();
+}
+
+function setUrlImageField(idx, field, val) {
+  if (urlImages[idx] === undefined) return;
+  urlImages[idx][field] = val.trim();
+  renderUrlImageList();
+}
+
+function removeUrlImage(idx) {
+  urlImages.splice(idx, 1);
+  renderUrlImageList();
+  checkEnableBtns();
+}
+
+function hasImages() {
+  if (imageMode === 'upload') return images.length > 0;
+  return urlImages.some(i => i.driveUrl && i.driveUrl.trim());
+}
+
+function checkEnableBtns() {
+  enableBtns(hasImages());
+}
+
+// ─── HEADER/FOOTER VISUAL EDITOR ────────────────────────
+function hfSwitch(tab) {
+  ['header','footer'].forEach(t => {
+    document.getElementById('hfSection-' + t).style.display = t === tab ? 'block' : 'none';
+    const btn = document.getElementById('hfTab-' + t);
+    btn.style.background = t === tab ? '#F47920' : '#f5f5f5';
+    btn.style.color = t === tab ? '#fff' : '#999';
+  });
+}
+
+function setHAlign(align) {
+  headerAlign = align;
+  ['Left','Center','Right'].forEach(a => {
+    const btn = document.getElementById('hAlign' + a);
+    if (btn) btn.classList.toggle('active', a.toLowerCase() === align);
+  });
+  updateHFPreview();
+}
+
+function applyPalette(bg, text) {
+  document.getElementById('headerBg').value = bg;
+  document.getElementById('headerBgPicker').value = bg;
+  document.getElementById('headerTextColor').value = text;
+  document.getElementById('headerTextColorPicker').value = text;
+  updateHFPreview();
+}
+
+function loadHeaderLogo(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    headerLogoData = e.target.result;
+    const prev = document.getElementById('headerLogoPreview');
+    prev.innerHTML = '';
+    const img = document.createElement('img');
+    img.src = headerLogoData;
+    img.style.cssText = 'max-width:60px;max-height:40px;object-fit:contain;border-radius:4px;';
+    prev.appendChild(img);
+    updateHFPreview();
+  };
+  reader.readAsDataURL(file);
+}
+
+function clearHeaderLogo() {
+  headerLogoData = '';
+  document.getElementById('headerLogoFile').value = '';
+  document.getElementById('headerLogoPreview').innerHTML = 'Sin logo';
+  document.getElementById('headerLogoPreview').style.color = '#ccc';
+  updateHFPreview();
+}
+
+function updateHFPreview() {
+  const hEnabled = document.getElementById('headerEnabled').checked;
+  const fEnabled = document.getElementById('footerEnabled').checked;
+
+  // Header preview
+  const hPrev = document.getElementById('hfHeaderPreview');
+  if (hEnabled) {
+    const bg = document.getElementById('headerBg').value || '#F47920';
+    const color = document.getElementById('headerTextColor').value || '#fff';
+    const text = document.getElementById('headerText').value || 'Tu encabezado';
+    const fontSize = document.getElementById('headerFontSize').value || 20;
+    const padding = document.getElementById('headerPadding').value || 16;
+    const align = headerAlign;
+    let inner = '';
+    if (headerLogoData) { const lh = document.getElementById('headerLogoSize') ? document.getElementById('headerLogoSize').value : 40; inner += `<img src="${headerLogoData}" style="height:${lh}px;width:auto;max-width:200px;object-fit:contain;display:block;margin-bottom:6px;${align==='center'?'margin-left:auto;margin-right:auto;':align==='right'?'margin-left:auto;':''}"/>`; }
+    if (text) inner += `<p style="margin:0;font-family:Arial,sans-serif;font-size:${fontSize}px;font-weight:700;color:${color};text-align:${align};">${text}</p>`;
+    hPrev.style.cssText = `background:${bg};padding:${padding}px 20px;display:block;`;
+    hPrev.innerHTML = inner;
+  } else {
+    hPrev.style.display = 'none';
+  }
+
+  // Footer preview
+  const fPrev = document.getElementById('hfFooterPreview');
+  if (fEnabled) {
+    const bg = document.getElementById('footerBg').value || '#222';
+    const color = document.getElementById('footerTextColor').value || '#aaa';
+    const text = document.getElementById('footerText').value.replace(/\n/g,'<br/>') || '';
+    const fontSize = document.getElementById('footerFontSize').value || 11;
+    const iconColor = document.getElementById('socialIconColor').value || '#F47920';
+
+    const socialDefs = [
+      {id:'socialInstagram', path:'<rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/>'},
+      {id:'socialFacebook',  path:'<path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"/>'},
+      {id:'socialLinkedin',  path:'<path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-2-2 2 2 0 00-2 2v7h-4v-7a6 6 0 016-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/>'},
+      {id:'socialTwitter',   path:'<path d="M22 4s-.7 2.1-2 3.4c1.6 10-9.4 17.3-18 11.6 2.2.1 4.4-.6 6-2C3 15.5.5 9.6 3 5c2.2 2.7 5.5 4.4 9 4.5-.9-4.2 4-6.6 7-3.8 1.1 0 3-1.2 3-1.2z"/>'},
+      {id:'socialYoutube',   path:'<path d="M22.54 6.42a2.78 2.78 0 00-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46a2.78 2.78 0 00-1.95 1.96A29 29 0 001 12a29 29 0 00.46 5.58A2.78 2.78 0 003.41 19.6C5.12 20 12 20 12 20s6.88 0 8.59-.46a2.78 2.78 0 001.95-1.95A29 29 0 0023 12a29 29 0 00-.46-5.58z"/><polygon points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02"/>'},
+      {id:'socialWhatsapp',  path:'<path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/>'},
+    ];
+
+    let socialHtml = socialDefs
+      .filter(s => document.getElementById(s.id) && document.getElementById(s.id).value.trim())
+      .map(s => `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="${iconColor}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;margin:0 5px;">${s.path}</svg>`)
+      .join('');
+
+    fPrev.style.cssText = `background:${bg};padding:16px 20px;display:block;text-align:center;`;
+    fPrev.innerHTML = (socialHtml ? `<div style="margin-bottom:10px;">${socialHtml}</div>` : '') +
+      `<p style="margin:0;font-family:Arial,sans-serif;font-size:${fontSize}px;color:${color};line-height:1.7;">${text}</p>`;
+  } else {
+    fPrev.style.display = 'none';
+  }
+}
+
+// ─── DOPPLER ─────────────────────────────────────────────
+const DOPPLER_API = 'https://restapi.fromdoppler.com';
+
+function getDopplerCreds() {
+  return {
+    email: document.getElementById('dopplerEmail').value.trim(),
+    key: document.getElementById('dopplerKey').value.trim()
+  };
+}
+
+function updateDopplerStatus() {
+  const { email, key } = getDopplerCreds();
+  const el = document.getElementById('dopplerStatus');
+  if (email && key) { el.textContent = '✓ ' + email; el.style.color = '#1a7a40'; }
+  else { el.textContent = 'No conectado'; el.style.color = '#bbb'; }
+}
+
+function saveDopplerCreds() {
+  const { email, key } = getDopplerCreds();
+  if (!email || !key) { alert('Completá email y API Key antes de guardar.'); return; }
+  localStorage.setItem('dopplerCreds', JSON.stringify({ email, key }));
+  dopplerLog('Credenciales guardadas en el navegador.');
+}
+
+function loadDopplerCreds() {
+  const raw = localStorage.getItem('dopplerCreds');
+  if (!raw) { alert('No hay credenciales guardadas todavía.'); return; }
+  const { email, key } = JSON.parse(raw);
+  document.getElementById('dopplerEmail').value = email;
+  document.getElementById('dopplerKey').value = key;
+  updateDopplerStatus();
+  dopplerLog('Credenciales cargadas.');
+}
+
+function dopplerLog(msg, error) {
+  const logDiv = document.getElementById('dopplerLog');
+  const logContent = document.getElementById('dopplerLogContent');
+  logDiv.style.display = 'block';
+  const line = document.createElement('div');
+  line.style.color = error ? '#ff6b6b' : '#7affb2';
+  line.textContent = '› ' + msg;
+  logContent.appendChild(line);
+  logContent.scrollTop = logContent.scrollHeight;
+}
+
+async function dopplerFetch(path, method, body) {
+  const { email, key } = getDopplerCreds();
+  const url = DOPPLER_API + path;
+  const opts = {
+    method: method || 'GET',
+    headers: {
+      'Authorization': 'token ' + key,
+      'Content-Type': 'application/json'
+    }
+  };
+  if (body) opts.body = JSON.stringify(body);
+  const res = await fetch(url, opts);
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.detail || data.message || 'Error ' + res.status);
+  return data;
+}
+
+async function dopplerCargarListas() {
+  const { email, key } = getDopplerCreds();
+  if (!email || !key) { alert('Completá email y API Key primero.'); return; }
+  document.getElementById('dopplerLogContent').innerHTML = '';
+  dopplerLog('Conectando a Doppler...');
+  try {
+    const data = await dopplerFetch('/accounts/' + encodeURIComponent(email) + '/lists?page=1&per_page=50');
+    const listas = data.items || [];
+    dopplerLog('Conexion exitosa. ' + listas.length + ' listas encontradas.');
+    const select = document.getElementById('dopplerListaSelect');
+    select.innerHTML = '<option value="">-- Elegí una lista --</option>';
+    listas.forEach(l => {
+      const opt = document.createElement('option');
+      opt.value = l.listId;
+      opt.textContent = l.name + ' (' + (l.subscribersCount || 0) + ' contactos)';
+      select.appendChild(opt);
+    });
+    document.getElementById('dopplerListasSection').style.display = 'block';
+    updateDopplerStatus();
+  } catch(e) {
+    dopplerLog('Error al conectar: ' + e.message, true);
+    document.getElementById('dopplerErrorMsg').textContent = 'No se pudo conectar: ' + e.message;
+    showBanner('dopplerErrorBanner', 'info');
+  }
+}
+
+async function dopplerCrearCampana() {
+  if (!hasImages()) {
+    document.getElementById('dopplerNoImgWarning').style.display = 'block';
+    return;
+  }
+  document.getElementById('dopplerNoImgWarning').style.display = 'none';
+
+  const { email, key } = getDopplerCreds();
+  if (!email || !key) { alert('Conectá tu cuenta Doppler primero.'); return; }
+
+  const listaId = document.getElementById('dopplerListaSelect').value;
+  if (!listaId) { alert('Elegí una lista de destinatarios.'); return; }
+
+  const campName = document.getElementById('dopplerCampName').value.trim();
+  const asunto = document.getElementById('dopplerAsunto').value.trim();
+  const fromName = document.getElementById('dopplerFromName').value.trim();
+  const fromEmail = document.getElementById('dopplerFromEmail').value.trim();
+  const replyTo = document.getElementById('dopplerReplyTo').value.trim();
+
+  if (!campName || !asunto || !fromName || !fromEmail) {
+    alert('Completá nombre de campaña, asunto, nombre y email del remitente.');
+    return;
+  }
+
+  document.getElementById('dopplerLogContent').innerHTML = '';
+  dopplerLog('Generando HTML del email...');
+  const htmlContent = buildHtml();
+
+  try {
+    // PASO 1: Crear la campaña
+    dopplerLog('Creando campaña en Doppler...');
+    const campBody = {
+      name: campName,
+      subject: asunto,
+      fromName: fromName,
+      fromEmail: fromEmail,
+      replyTo: replyTo || fromEmail,
+      htmlContent: htmlContent,
+      lists: [{ listId: parseInt(listaId) }],
+      type: 'classic'
+    };
+    const campResp = await dopplerFetch(
+      '/accounts/' + encodeURIComponent(email) + '/campaigns',
+      'POST',
+      campBody
+    );
+    const campId = campResp.createdResourceId;
+    dopplerLog('Campaña creada. ID: ' + campId);
+
+    // PASO 2: Subir el HTML de contenido
+    dopplerLog('Subiendo contenido HTML...');
+    await dopplerFetch(
+      '/accounts/' + encodeURIComponent(email) + '/campaigns/' + campId + '/content',
+      'PUT',
+      { type: 'html', htmlContent: htmlContent }
+    );
+    dopplerLog('HTML cargado correctamente.');
+
+    dopplerLog('');
+    dopplerLog('✅ Campaña lista en Doppler. Nombre: "' + campName + '"');
+    dopplerLog('   Entrá a fromdoppler.com para revisar y programar el envio.');
+
+    document.getElementById('dopplerBannerMsg').textContent = '¡Campaña "' + campName + '" creada en Doppler!';
+    showBanner('dopplerBanner', 'success');
+
+  } catch(e) {
+    dopplerLog('Error: ' + e.message, true);
+    document.getElementById('dopplerErrorMsg').textContent = e.message;
+    showBanner('dopplerErrorBanner', 'info');
+  }
+}
+
+function verCodigo() {
+  if (!hasImages()) return;
+  const html = buildHtml();
+  document.getElementById('codigoTextarea').value = html;
+  const modal = document.getElementById('codigoModal');
+  modal.style.display = 'flex';
+}
+
+function copiarCodigo() {
+  const ta = document.getElementById('codigoTextarea');
+  navigator.clipboard.writeText(ta.value).then(() => {
+    showBanner('successBanner', 'success');
+    document.getElementById('successMsg').textContent = '¡Código copiado al portapapeles!';
+  });
+}
+
+function cerrarCodigo() {
+  document.getElementById('codigoModal').style.display = 'none';
+}
+
+// Close modal on background click
+document.addEventListener('click', e => {
+  const modal = document.getElementById('codigoModal');
+  if (modal && e.target === modal) cerrarCodigo();
+});
+
+function showBanner(id, type) {
+  const el = document.getElementById(id);
+  el.className = 'banner '+type+' visible';
+  setTimeout(()=>el.classList.remove('visible'), 3500);
+}
+
+window.addEventListener('load', () => {
+  const raw = localStorage.getItem('emailConversorConfig');
+  if (raw) { try { const cfg=JSON.parse(raw); document.getElementById('optWidth').value=cfg.width||600; document.getElementById('optBgColor').value=cfg.bgColor||'#f4f4f4'; document.getElementById('optEmbed').checked=cfg.embed!==false; } catch(e){} }
+  const creds = localStorage.getItem('gmailCreds');
+  if (creds) { try { const {user,pass}=JSON.parse(creds); document.getElementById('gmailUser').value=user; document.getElementById('gmailPass').value=pass; updateCredStatus(); } catch(e){} }
+  const dcreds = localStorage.getItem('dopplerCreds');
+  if (dcreds) { try { const {email,key}=JSON.parse(dcreds); document.getElementById('dopplerEmail').value=email; document.getElementById('dopplerKey').value=key; updateDopplerStatus(); } catch(e){} }
+});
+</script>
+</body>
+</html>
